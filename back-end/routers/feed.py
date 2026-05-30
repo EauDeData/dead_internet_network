@@ -18,10 +18,7 @@ def adamic_adar_recommendations(session, userId: str, k: int, seen_set: set) -> 
         for every user who liked both a post you liked AND the candidate post.
 
     Returns a list of dicts (up to k items) with keys:
-        postId, text, createdAt, ownedBy, score (float > 0)
-
-    The caller is responsible for cold-start / fallback logic when fewer
-    than k results are returned.
+        postId, text, createdAt, ownedBy, replyTo, score (float > 0)
     """
     ensure_projection()
 
@@ -36,8 +33,10 @@ def adamic_adar_recommendations(session, userId: str, k: int, seen_set: set) -> 
         ORDER BY score DESC
         LIMIT $needed
         MATCH (owner:User)-[:OWNS]->(candidatePost)
+        OPTIONAL MATCH (candidatePost)-[:REPLY_TO]->(parent:Post)
         RETURN candidatePost.postId AS postId, candidatePost.text AS text,
-               candidatePost.createdAt AS createdAt, owner.userId AS ownedBy, score
+               candidatePost.createdAt AS createdAt, owner.userId AS ownedBy,
+               parent.postId AS replyTo, score
         """,
         userId=userId,
         needed=k,
@@ -45,10 +44,11 @@ def adamic_adar_recommendations(session, userId: str, k: int, seen_set: set) -> 
 
     return [
         {
-            "postId": r["postId"],
-            "text": r["text"],
-            "score": r["score"],
-            "ownedBy": r["ownedBy"],
+            "postId":    r["postId"],
+            "text":      r["text"],
+            "score":     r["score"],
+            "ownedBy":   r["ownedBy"],
+            "replyTo":   r["replyTo"],
             "createdAt": str(r["createdAt"]) if r["createdAt"] else None,
         }
         for r in aa_records
@@ -79,7 +79,7 @@ def load_feed(body: FeedRequest):
                 status_code=404, detail=f"User '{body.userId}' not found"
             )
 
-        # 2. Posts already seen by this user
+        # 2. Posts already seen by this user (owned or liked)
         seen = session.run(
             """
             MATCH (u:User {userId: $userId})-[:LIKES|OWNS]->(p:Post)
@@ -89,7 +89,7 @@ def load_feed(body: FeedRequest):
         ).value("postId")
         seen_set = set(seen)
 
-        # 3. Run recommendation algorithm
+        # 3. Run Adamic-Adar recommendation algorithm
         posts = adamic_adar_recommendations(session, body.userId, body.k, seen_set)
 
         # 4. Popularity fallback (most-liked unseen posts)
@@ -103,32 +103,35 @@ def load_feed(body: FeedRequest):
                 ORDER BY likes DESC
                 LIMIT $needed
                 MATCH (owner:User)-[:OWNS]->(p)
+                OPTIONAL MATCH (p)-[:REPLY_TO]->(parent:Post)
                 RETURN p.postId AS postId, p.text AS text, p.createdAt AS createdAt,
-                       owner.userId AS ownedBy, 0.0 AS score
+                       owner.userId AS ownedBy, parent.postId AS replyTo, 0.0 AS score
                 """,
                 exclude=list(exclude_ids),
                 needed=body.k - len(posts),
             )
             posts += [
                 {
-                    "postId": r["postId"],
-                    "text": r["text"],
-                    "score": r["score"],
-                    "ownedBy": r["ownedBy"],
+                    "postId":    r["postId"],
+                    "text":      r["text"],
+                    "score":     r["score"],
+                    "ownedBy":   r["ownedBy"],
+                    "replyTo":   r["replyTo"],
                     "createdAt": str(r["createdAt"]) if r["createdAt"] else None,
                 }
                 for r in fallback
             ]
 
-        # 5. Recency fallback (newest posts not yet seen)
+        # 5. Recency fallback (newest unseen posts)
         if len(posts) < body.k:
             exclude_ids = seen_set | {p["postId"] for p in posts}
             recency = session.run(
                 """
                 MATCH (owner:User)-[:OWNS]->(p:Post)
                 WHERE NOT p.postId IN $exclude
+                OPTIONAL MATCH (p)-[:REPLY_TO]->(parent:Post)
                 RETURN p.postId AS postId, p.text AS text, p.createdAt AS createdAt,
-                       owner.userId AS ownedBy, 0.0 AS score
+                       owner.userId AS ownedBy, parent.postId AS replyTo, 0.0 AS score
                 ORDER BY p.createdAt DESC
                 LIMIT $needed
                 """,
@@ -137,10 +140,11 @@ def load_feed(body: FeedRequest):
             )
             posts += [
                 {
-                    "postId": r["postId"],
-                    "text": r["text"],
-                    "score": r["score"],
-                    "ownedBy": r["ownedBy"],
+                    "postId":    r["postId"],
+                    "text":      r["text"],
+                    "score":     r["score"],
+                    "ownedBy":   r["ownedBy"],
+                    "replyTo":   r["replyTo"],
                     "createdAt": str(r["createdAt"]) if r["createdAt"] else None,
                 }
                 for r in recency

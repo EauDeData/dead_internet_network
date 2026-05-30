@@ -245,3 +245,50 @@ def reply_post(body: ReplyPostRequest):
         "postId":  reply_id,
         "replyTo": body.postId,
     }
+
+@router.get("/{postId}/replies", summary="Get all replies to a post")
+def get_replies(postId: str):
+    with driver.session() as session:
+        if not session.run(
+            "MATCH (p:Post {postId: $postId}) RETURN p LIMIT 1",
+            postId=postId,
+        ).single():
+            raise HTTPException(status_code=404, detail=f"Post '{postId}' not found")
+
+        records = session.run(
+            """
+            MATCH (reply:Post)-[:REPLY_TO]->(p:Post {postId: $postId})
+            OPTIONAL MATCH (author:User)-[:OWNS]->(reply)
+            RETURN reply.postId AS postId, reply.text AS text,
+                   reply.createdAt AS createdAt, author.userId AS ownedBy
+            ORDER BY reply.createdAt ASC
+            """,
+            postId=postId,
+        )
+        return [r.data() for r in records]
+    
+@router.get("/{postId}", summary="Get a single post by ID")
+def get_post(postId: str):
+    with driver.session() as session:
+        result = session.run(
+            """
+            MATCH (p:Post {postId: $postId})
+            OPTIONAL MATCH (owner:User)-[:OWNS]->(p)
+            OPTIONAL MATCH (p)-[:REPLY_TO]->(parent:Post)
+            RETURN p.postId AS postId, p.text AS text,
+                   p.createdAt AS createdAt, owner.userId AS ownedBy,
+                   parent.postId AS replyTo
+            """,
+            postId=postId,
+        ).single()
+
+    if not result:
+        raise HTTPException(status_code=404, detail=f"Post '{postId}' not found")
+
+    return {
+        "postId":    result["postId"],
+        "text":      result["text"],
+        "createdAt": str(result["createdAt"]) if result["createdAt"] else None,
+        "ownedBy":   result["ownedBy"],
+        "replyTo":   result["replyTo"],
+    }

@@ -39,7 +39,7 @@ from openai import OpenAI
 # Configuration — edit here or override with environment variables
 # -----------------------------------------------------------------------------
 
-OPENAI_API_KEY    = os.getenv("OPENAI_API_KEY", "eucGW1uF97OeuizHJhZph475Tei6VMwG")
+OPENAI_API_KEY    = os.getenv("OPENAI_API_KEY", "popoki")
 MODEL_NAME        = os.getenv("MODEL_NAME",      "mistral-small-2603")
 IP_LLM            = os.getenv("IP_LLM",          "https://api.mistral.ai/v1/")
 API_BASE          = os.getenv("API_BASE",        "http://localhost:8080")
