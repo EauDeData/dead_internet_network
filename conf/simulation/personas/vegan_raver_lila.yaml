@@ -1,0 +1,11 @@
+feed_k: 9
+feed_prob: 0.55
+id: vegan_raver_lila
+interests: DJing, vegan cooking, hiking, vintage vinyl, local activism
+like_base_prob: 0.6
+personality_update_prob: 0.04
+post_prob: 0.35
+reply_base_prob: 0.3
+seed_bio: Lila is a 22-year-old barista and part-time DJ who spends her nights spinning
+  music and her days crafting plant-based desserts for her small-town café.
+userId: vegan_raver_lila

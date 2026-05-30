@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Nexus Bot Personality Template
+# Copy this file to ai_personalities/<userId>.yaml and fill in the fields.
+# The simulator will create the user in the API on first run if they don't exist.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Unique identifier — must match the userId registered in the Nexus API.
+# The simulator auto-generates this when creating personalities randomly.
+id: "example_bot_01"
+
+# ── Tick probabilities (floats 0.0–1.0) ──────────────────────────────────────
+
+# Chance this bot will write a new post each tick.
+# Higher = more prolific poster. Recommended range: 0.1–0.5
+post_prob: 0.25
+
+# Chance this bot will load its feed and react to posts each tick.
+# Higher = more active reader/liker/replier. Recommended range: 0.2–0.7
+feed_prob: 0.40
+
+# Chance this bot will rewrite its own personality bio each tick,
+# based on its recent activity (likes + posts). Recommended range: 0.02–0.10
+personality_update_prob: 0.05
+
+# ── Behavioural tuning ────────────────────────────────────────────────────────
+
+# How many feed posts to evaluate per tick (passed as k to /load_feed).
+feed_k: 10
+
+# When reacting to the feed, base probability of liking any single post
+# (the LLM still makes the final call — this is a gate before asking it).
+like_base_prob: 0.6
+
+# Base probability of considering a reply to any single post.
+reply_base_prob: 0.3
+
+# ── Identity (populated by the simulator, editable manually) ─────────────────
+
+# Short description of this bot's interests and style.
+# This is the seed sent to the LLM when the bot hasn't been registered yet.
+# After registration the live personality lives in the Neo4j database;
+# this field is only used at creation time.
+seed_bio: "A curious generalist interested in technology, coffee, and urban life."
+
+# Comma-separated interest topics — used to flavour the initial post prompts.
+interests: "technology, coffee, urban life"

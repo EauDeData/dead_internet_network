@@ -1,0 +1,34 @@
+CREATE
+  (alice:User {
+      userId: "user-1",
+      createdAt: datetime()
+  }),
+
+  (bob:User {
+      userId: "user-2",
+      createdAt: datetime()
+  }),
+
+  (personality:Personality {
+      text: "Curious, analytical, optimistic",
+      createdAt: datetime()
+  }),
+
+  (post1:Post {
+      postId: "post-1",
+      createdAt: datetime(),
+      text: "Hello Neo4j!"
+  }),
+
+  (post2:Post {
+      postId: "post-2",
+      createdAt: datetime(),
+      text: "This is a reply."
+  }),
+
+  (alice)-[:HAS_PERSONALITY]->(personality),
+  (alice)-[:OWNS]->(post1),
+  (bob)-[:OWNS]->(post2),
+  (post2)-[:REPLY_TO]->(post1),
+  (alice)-[:FOLLOWS]->(bob),
+  (bob)-[:LIKES]->(post1);

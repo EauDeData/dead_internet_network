@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Syne+Mono&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #f5f3ef;
+  --surface: #ffffff;
+  --surface2: #eeece8;
+  --border: #e0ddd8;
+  --border-strong: #c8c5bf;
+  --ink: #1a1916;
+  --ink2: #6b6860;
+  --ink3: #a8a59f;
+  --accent: #2d5be3;
+  --accent-bg: #eef2fd;
+  --accent-light: #dce6fb;
+  --danger: #d63b3b;
+  --danger-bg: #fdf0f0;
+  --green: #1a7a47;
+  --green-bg: #edf7f2;
+  --yellow: #c97a0a;
+  --yellow-bg: #fdf6e8;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'Syne Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+  --r: 10px;
+  --r-sm: 6px;
+  --sidebar: 260px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LAYOUT ── */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: var(--sidebar);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.sidebar-brand {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.brand-tag {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+}
+
+.sidebar-user {
+  display: none;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  align-items: center;
+}
+.sidebar-user.visible { display: flex; }
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.avatar.lg { width: 56px; height: 56px; font-size: 20px; }
+.avatar.xl { width: 72px; height: 72px; font-size: 26px; }
+.user-name { font-weight: 600; font-size: 13px; color: var(--ink); font-family: var(--font-display); }
+.user-sub { font-size: 11px; color: var(--ink3); }
+
+nav { flex: 1; padding: 12px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+
+.nav-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink2);
+  border: none;
+  background: none;
+  text-align: left;
+  width: 100%;
+  transition: background .12s, color .12s;
+  font-family: var(--font-body);
+}
+.nav-btn:hover { background: var(--surface2); color: var(--ink); }
+.nav-btn.active { background: var(--accent-bg); color: var(--accent); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+
+.nav-section {
+  padding: 12px 12px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+.sidebar-bottom { padding: 16px 12px; border-top: 1px solid var(--border); }
+.logout-btn {
+  width: 100%;
+  padding: 8px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--ink2);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all .12s;
+}
+.logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+/* ── MAIN CONTENT ── */
+#content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; min-width: 0; }
+
+/* ── SCREEN SYSTEM ── */
+.screen { display: none; flex-direction: column; flex: 1; min-height: 0; }
+.screen.active { display: flex; }
+
+/* ── AUTH ── */
+#screen-auth {
+  align-items: center; justify-content: center;
+  background: var(--bg);
+  padding: 40px 20px;
+}
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  width: 100%; max-width: 380px;
+  padding: 32px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+}
+.auth-card h1 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.auth-sub { color: var(--ink2); margin-bottom: 24px; font-size: 13px; }
+.auth-tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--surface2); border-radius: var(--r-sm); padding: 4px; }
+.auth-tab {
+  flex: 1; padding: 7px; text-align: center;
+  border-radius: 4px; cursor: pointer;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.03em;
+  color: var(--ink2);
+  border: none; background: none; transition: all .12s;
+  font-family: var(--font-body);
+}
+.auth-tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+/* ── FORM ── */
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.field label { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink2); text-transform: uppercase; }
+.field input, .field textarea {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color .12s;
+  resize: vertical;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent); }
+.field input::placeholder, .field textarea::placeholder { color: var(--ink3); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 18px;
+  border: none; border-radius: var(--r-sm); cursor: pointer;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
+  font-family: var(--font-body);
+  transition: all .12s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #2449cc; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--ink2); }
+.btn-ghost:hover { background: var(--surface2); border-color: var(--border-strong); color: var(--ink); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-like { background: var(--danger-bg); border: 1px solid #f0b0b0; color: var(--danger); }
+.btn-like:hover { background: #fde0e0; }
+.btn-like.liked { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn-follow { background: var(--accent-bg); border: 1px solid var(--accent-light); color: var(--accent); }
+.btn-follow:hover { background: var(--accent-light); }
+.btn-follow.following { background: var(--surface2); border-color: var(--border); color: var(--ink2); }
+.btn-full { width: 100%; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky; top: 0; z-index: 5;
+}
+.page-title { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.page-sub { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+
+/* ── FEED ── */
+.compose-area {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; gap: 12px;
+}
+.compose-inner { flex: 1; }
+.compose-inner textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  resize: none;
+  min-height: 80px;
+  outline: none;
+  transition: border-color .12s;
+}
+.compose-inner textarea:focus { border-color: var(--accent); }
+.compose-footer { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 8px; }
+.char-count { font-size: 11px; color: var(--ink3); }
+
+/* ── POST CARD ── */
+.post-card {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; gap: 14px;
+  transition: background .1s;
+  animation: fadeUp .2s ease;
+}
+.post-card:hover { background: #fafaf8; }
+.post-body { flex: 1; min-width: 0; }
+.post-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.post-author-name {
+  font-weight: 600; font-size: 14px; cursor: pointer;
+  font-family: var(--font-display);
+}
+.post-author-name:hover { color: var(--accent); }
+.post-author-id { font-size: 12px; color: var(--ink3); }
+.post-dot { color: var(--ink3); font-size: 10px; }
+.post-time { font-size: 12px; color: var(--ink3); }
+.post-text { font-size: 15px; line-height: 1.6; color: var(--ink); margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
+.post-actions { display: flex; gap: 6px; align-items: center; }
+.post-actions .btn { font-size: 12px; padding: 5px 12px; }
+.post-id-tag { font-family: var(--font-mono); font-size: 10px; color: var(--ink3); margin-top: 8px; }
+.reply-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 2px 8px;
+  font-size: 11px; color: var(--ink2);
+  margin-bottom: 6px;
+}
+
+/* ── SCORE PILL ── */
+.score-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--accent-bg); border: 1px solid var(--accent-light);
+  border-radius: 20px; padding: 3px 10px;
+  font-size: 11px; color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.score-pill-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 28px;
+}
+.tab {
+  padding: 14px 4px;
+  margin-right: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all .12s;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── PROFILE ── */
+.profile-banner {
+  height: 120px;
+  background: linear-gradient(135deg, var(--accent-bg) 0%, #f0f4fd 50%, var(--bg) 100%);
+  position: relative;
+}
+.profile-info-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 28px;
+  margin-top: -28px;
+  margin-bottom: 16px;
+}
+.profile-meta { padding: 20px 28px; border-bottom: 1px solid var(--border); }
+.profile-name { font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.profile-handle { font-family: var(--font-mono); font-size: 13px; color: var(--ink3); margin-top: 2px; }
+.profile-stats { display: flex; gap: 24px; margin-top: 14px; }
+.stat-item { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.stat-num { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink); }
+.stat-label { font-size: 11px; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.04em; }
+.personality-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  font-size: 13px; color: var(--ink2); font-style: italic; line-height: 1.5;
+  margin-top: 14px;
+}
+
+/* ── LIKE/FOLLOW SIDEBAR ── */
+.right-panel {
+  width: 280px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 20px;
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+}
+.right-panel.visible { display: flex; }
+.panel-section-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink2); margin-bottom: 12px;
+}
+
+/* ── EMPTY ── */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 60px 28px; gap: 8px; text-align: center;
+}
+.empty-icon { font-size: 32px; margin-bottom: 4px; }
+.empty-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--ink2); }
+.empty-sub { font-size: 13px; color: var(--ink3); max-width: 260px; }
+
+/* ── SPINNER ── */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  display: inline-block;
+}
+
+/* ── GRAPH ── */
+#graph-container {
+  flex: 1; position: relative; overflow: hidden;
+  background: var(--bg);
+  display: none;
+}
+#graph-container.active { display: block; }
+#graph-canvas { position: absolute; inset: 0; }
+.graph-controls {
+  position: absolute; bottom: 20px; right: 20px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.graph-btn {
+  width: 36px; height: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink2);
+  transition: all .12s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.graph-btn:hover { background: var(--surface2); color: var(--ink); }
+.graph-legend {
+  position: absolute; top: 16px; left: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.graph-tooltip {
+  position: absolute;
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  font-size: 12px;
+  pointer-events: none;
+  display: none;
+  max-width: 200px;
+  z-index: 100;
+  line-height: 1.4;
+  font-family: var(--font-mono);
+}
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  transform: translateY(20px); opacity: 0;
+  transition: all .2s cubic-bezier(.16,1,.3,1);
+  max-width: 320px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+#toast.err { background: var(--danger); }
+#toast.ok { background: var(--green); }
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── FEED CONTROLS ── */
+.feed-controls {
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; gap: 12px;
+}
+.feed-controls label { font-size: 12px; color: var(--ink2); }
+.feed-controls input[type=number] {
+  width: 60px; padding: 6px 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--r-sm); font-size: 13px;
+  color: var(--ink); outline: none; font-family: var(--font-body);
+}
+
+/* ── SETTINGS ── */
+.settings-section { padding: 24px 28px; border-bottom: 1px solid var(--border); }
+.settings-section h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+/* ── FOLLOW LIST ── */
+.user-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  transition: background .1s;
+  cursor: pointer;
+}
+.user-row:hover { background: #fafaf8; }
+.user-row-info { flex: 1; }
+.user-row-name { font-family: var(--font-display); font-weight: 600; font-size: 14px; }
+.user-row-id { font-size: 12px; color: var(--ink3); font-family: var(--font-mono); }
+
+/* ── GRAPH SCREEN LAYOUT ── */
+#screen-graph { flex-direction: row; }
+#screen-graph .graph-sidebar {
+  width: 240px; flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  padding: 20px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">Nexus</div>
+      <div class="brand-tag">Graph-powered social network</div>
+    </div>
+
+    <div class="sidebar-user" id="sidebar-user">
+      <div class="avatar" id="sidebar-avatar">—</div>
+      <div>
+        <div class="user-name" id="sidebar-uname">—</div>
+        <div class="user-sub">Active now</div>
+      </div>
+    </div>
+
+    <nav id="main-nav" style="display:none">
+      <div class="nav-section">Explore</div>
+      <button class="nav-btn active" id="nav-feed" onclick="showScreen('feed')">
+        <span class="nav-icon">⌂</span> Home Feed
+      </button>
+      <button class="nav-btn" id="nav-explore" onclick="showScreen('explore')">
+        <span class="nav-icon">◎</span> Explore
+      </button>
+      <button class="nav-btn" id="nav-graph" onclick="showScreen('graph')">
+        <span class="nav-icon">⬡</span> Graph View
+      </button>
+      <div class="nav-section">You</div>
+      <button class="nav-btn" id="nav-profile" onclick="openOwnProfile()">
+        <span class="nav-icon">◉</span> Profile
+      </button>
+      <button class="nav-btn" id="nav-compose" onclick="showScreen('compose')">
+        <span class="nav-icon">✦</span> New Post
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom" id="sidebar-bottom" style="display:none">
+      <button class="logout-btn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- AUTH -->
+    <div class="screen active" id="screen-auth">
+      <div class="auth-card">
+        <h1>Nexus</h1>
+        <p class="auth-sub">Your place in the social graph.</p>
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign in</button>
+          <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <div class="field" style="margin-bottom:4px;">
+          <label>API Server URL</label>
+          <input type="text" id="api-url" value="http://localhost:8080"
+            oninput="API = this.value.replace(/\/$/,'')"
+            style="font-size:12px;" />
+        </div>
+        <div id="auth-error" style="display:none;background:#fdf0f0;border:1px solid #f0b0b0;border-radius:6px;padding:10px 12px;font-size:12px;color:#b03030;margin-bottom:10px;line-height:1.5;"></div>
+
+        <div id="form-login">
+          <div class="field">
+            <label>User ID</label>
+            <input type="text" id="login-id" placeholder="your_user_id" onkeydown="if(event.key==='Enter')doLogin()" />
+          </div>
+          <button class="btn btn-primary btn-full" id="btn-login" onclick="doLogin()">Continue</button>
+        </div>
+
+        <div id="form-register" style="display:none">
+          <div class="field">
+            <label>User ID <span style="font-weight:400;color:var(--ink3)">(optional)</span></label>
+            <input type="text" id="reg-id" placeholder="choose_a_handle" onkeydown="if(event.key==='Enter')doRegister()" />
+          </div>
+          <button class="btn btn-primary btn-full" id="btn-register" onclick="doRegister()">Create account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEED -->
+    <div class="screen" id="screen-feed">
+      <div class="page-header">
+        <div class="page-title">Home</div>
+        <div class="page-sub">Posts from people you follow, ranked by graph proximity</div>
+      </div>
+      <div class="compose-area">
+        <div class="avatar" id="compose-avatar" style="margin-top:2px">?</div>
+        <div class="compose-inner">
+          <textarea id="compose-text" placeholder="What's on your mind?" maxlength="500"
+            oninput="document.getElementById('compose-chars').textContent=this.value.length"></textarea>
+          <div class="compose-footer">
+            <span class="char-count"><span id="compose-chars">0</span>/500</span>
+            <button class="btn btn-primary btn-sm" onclick="doPost()">Post</button>
+          </div>
+        </div>
+      </div>
+      <div class="feed-controls">
+        <label>Show</label>
+        <input type="number" id="feed-k" value="10" min="1" max="50" />
+        <label>posts</label>
+        <button class="btn btn-ghost btn-sm" onclick="loadFeed()">Refresh</button>
+      </div>
+      <div id="feed-list" style="background:var(--bg)"></div>
+    </div>
+
+    <!-- EXPLORE -->
+    <div class="screen" id="screen-explore">
+      <div class="page-header">
+        <div class="page-title">Explore</div>
+        <div class="page-sub">Discover people on Nexus</div>
+      </div>
+      <div style="padding:16px 28px; border-bottom:1px solid var(--border); background:var(--surface); display:flex; gap:10px;">
+        <input type="text" id="explore-search" placeholder="Find by user ID…"
+          style="flex:1;padding:9px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);font-size:13px;color:var(--ink);outline:none;font-family:var(--font-body);"
+          oninput="filterUsers()" />
+      </div>
+      <div id="explore-list" style="background:var(--bg)"></div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div class="screen" id="screen-profile">
+      <div style="background:var(--surface);border-bottom:1px solid var(--border);">
+        <div class="profile-banner" id="profile-banner"></div>
+        <div style="padding:0 28px;margin-top:-28px;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:0;">
+          <div class="avatar xl" id="profile-avatar" style="border:3px solid var(--surface);">?</div>
+          <div style="padding-bottom:10px;display:flex;gap:8px;" id="profile-action-btns"></div>
+        </div>
+        <div class="profile-meta">
+          <div class="profile-name" id="profile-name">—</div>
+          <div class="profile-handle" id="profile-handle">—</div>
+          <div class="profile-stats" id="profile-stats"></div>
+          <div class="personality-card" id="profile-personality" style="display:none"></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" id="ptab-posts" onclick="switchProfileTab('posts')">Posts</div>
+        <div class="tab" id="ptab-likes" onclick="switchProfileTab('likes')">Likes</div>
+      </div>
+      <div id="profile-content" style="background:var(--bg)"></div>
+    </div>
+
+    <!-- COMPOSE -->
+    <div class="screen" id="screen-compose">
+      <div class="page-header">
+        <div class="page-title">New Post</div>
+      </div>
+      <div style="padding:24px 28px;max-width:640px;background:var(--surface);flex:1;">
+        <div class="field">
+          <label>What's happening?</label>
+          <textarea id="full-post-text" placeholder="Write something..." rows="6" maxlength="500"
+            oninput="document.getElementById('full-chars').textContent=this.value.length"></textarea>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:var(--ink3)"><span id="full-chars">0</span>/500</span>
+          <button class="btn btn-primary" onclick="doFullPost()">Publish post</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS/OWN PROFILE -->
+    <div class="screen" id="screen-settings">
+      <div class="page-header">
+        <div class="page-title">Your Profile</div>
+      </div>
+      <div class="settings-section">
+        <h3>Identity</h3>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+          <div class="avatar lg" id="settings-avatar">?</div>
+          <div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:16px;" id="settings-name">—</div>
+            <div style="font-size:12px;color:var(--ink3);font-family:var(--font-mono);" id="settings-id">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>Personality</h3>
+        <div class="field">
+          <label>Bio</label>
+          <textarea id="personality-text" placeholder="Describe yourself..." rows="3"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="doUpdatePersonality()">Save</button>
+      </div>
+      <div class="settings-section">
+        <h3>Your Posts</h3>
+        <div id="my-posts"></div>
+      </div>
+      <div class="settings-section">
+        <h3>Liked by you</h3>
+        <div id="my-likes"></div>
+      </div>
+    </div>
+
+    <!-- GRAPH -->
+    <div class="screen" id="screen-graph">
+      <div class="graph-sidebar">
+        <div>
+          <div class="panel-section-title">Graph View</div>
+          <p style="font-size:12px;color:var(--ink3);line-height:1.5;">Interactive visualization of the social graph. Drag nodes to rearrange. Click a node to see details.</p>
+        </div>
+        <div>
+          <div class="panel-section-title">Legend</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="legend-item"><div class="legend-dot" style="background:#2d5be3"></div> User node</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#1a7a47"></div> Post node</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--ink3);width:20px;height:2px;border-radius:1px;"></div> Relationship</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel-section-title">Filter</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;">
+              <input type="checkbox" id="filter-users" checked onchange="redrawGraph()"> Users
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;">
+              <input type="checkbox" id="filter-posts" checked onchange="redrawGraph()"> Posts
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;">
+              <input type="checkbox" id="filter-owns" checked onchange="redrawGraph()"> OWNS
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;">
+              <input type="checkbox" id="filter-follows" checked onchange="redrawGraph()"> FOLLOWS
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;">
+              <input type="checkbox" id="filter-likes" checked onchange="redrawGraph()"> LIKES
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;">
+              <input type="checkbox" id="filter-reply" checked onchange="redrawGraph()"> REPLY_TO
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadGraph()">↻ Reload graph</button>
+        <div id="graph-node-info" style="display:none;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);font-size:12px;line-height:1.6;color:var(--ink2);"></div>
+      </div>
+      <div id="graph-container" style="display:block;flex:1;position:relative;">
+        <canvas id="graph-canvas"></canvas>
+        <div id="graph-tooltip" class="graph-tooltip"></div>
+        <div class="graph-controls">
+          <button class="graph-btn" onclick="graphZoom(1.2)" title="Zoom in">+</button>
+          <button class="graph-btn" onclick="graphZoom(0.8)" title="Zoom out">−</button>
+          <button class="graph-btn" onclick="graphReset()" title="Reset view" style="font-size:12px;">⊙</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script>
+let API = 'http://localhost:8080'
+let currentUser = null
+let allUsers = []
+let profileCache = {}
+let graphData = null
+let graphState = {
+  nodes: [], edges: [],
+  scale: 1, offsetX: 0, offsetY: 0,
+  dragging: null, dragNode: null,
+  animFrame: null,
+  settled: false
+}
+
+// ── API ──
+async function api(path, opts = {}) {
+  const { method, body } = opts
+  const resolvedMethod = method || (body ? 'POST' : 'GET')
+  let r
+  try {
+    r = await fetch(API + path, {
+      method: resolvedMethod,
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined
+    })
+  } catch(e) {
+    throw new Error(`Cannot reach server at ${API} — is it running? (${e.message})`)
+  }
+  let data
+  const ct = r.headers.get('content-type') || ''
+  if (ct.includes('application/json')) {
+    data = await r.json()
+  } else {
+    const text = await r.text()
+    throw new Error(`Unexpected response (${r.status}): ${text.slice(0, 120)}`)
+  }
+  if (!r.ok) throw new Error(data.detail || data.message || `HTTP ${r.status}`)
+  return data
+}
+
+// ── TOAST ──
+let toastTimer
+function toast(msg, type = '') {
+  const el = document.getElementById('toast')
+  el.textContent = msg
+  el.className = type ? `show ${type}` : 'show'
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => el.className = '', 2800)
+}
+
+// ── AVATAR ──
+function initials(id) {
+  if (!id) return '?'
+  return id.slice(0, 2).toUpperCase()
+}
+function setAvatars(userId) {
+  ['sidebar-avatar','compose-avatar','settings-avatar'].forEach(id => {
+    const el = document.getElementById(id)
+    if (el) el.textContent = initials(userId)
+  })
+}
+
+// ── AUTH ──
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login')
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register')
+  document.getElementById('form-login').style.display = tab === 'login' ? '' : 'none'
+  document.getElementById('form-register').style.display = tab === 'register' ? '' : 'none'
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error')
+  el.textContent = msg
+  el.style.display = 'block'
+}
+function clearAuthError() {
+  document.getElementById('auth-error').style.display = 'none'
+}
+
+async function doLogin() {
+  const userId = document.getElementById('login-id').value.trim()
+  if (!userId) { showAuthError('Please enter your user ID.'); return }
+  clearAuthError()
+  const btn = document.getElementById('btn-login')
+  btn.disabled = true; btn.textContent = 'Signing in…'
+  try {
+    const data = await api('/login', { body: { userId } })
+    setLoggedIn(data.userId, data.personality)
+    toast(`Welcome back, ${data.userId}!`, 'ok')
+  } catch(e) {
+    showAuthError(e.message)
+  } finally {
+    btn.disabled = false; btn.textContent = 'Continue'
+  }
+}
+
+async function doRegister() {
+  const userId = document.getElementById('reg-id').value.trim() || undefined
+  clearAuthError()
+  const btn = document.getElementById('btn-register')
+  btn.disabled = true; btn.textContent = 'Creating…'
+  try {
+    const data = await api('/users', { body: { userId } })
+    setLoggedIn(data.userId, null)
+    toast(`Account created! Welcome, ${data.userId}`, 'ok')
+  } catch(e) {
+    showAuthError(e.message)
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create account'
+  }
+}
+
+function setLoggedIn(userId, personality) {
+  currentUser = userId
+  document.getElementById('sidebar-user').classList.add('visible')
+  document.getElementById('sidebar-uname').textContent = userId
+  document.getElementById('main-nav').style.display = 'flex'
+  document.getElementById('sidebar-bottom').style.display = 'block'
+  document.getElementById('settings-name').textContent = userId
+  document.getElementById('settings-id').textContent = userId
+  setAvatars(userId)
+  if (personality) document.getElementById('personality-text').value = personality
+  showScreen('feed')
+  loadFeed()
+  loadAllUsers()
+}
+
+function logout() {
+  currentUser = null
+  document.getElementById('sidebar-user').classList.remove('visible')
+  document.getElementById('main-nav').style.display = 'none'
+  document.getElementById('sidebar-bottom').style.display = 'none'
+  hideAll()
+  document.getElementById('screen-auth').classList.add('active')
+  toast('Signed out')
+}
+
+// ── SCREENS ──
+const SCREENS = ['auth','feed','explore','profile','compose','settings','graph']
+function hideAll() { SCREENS.forEach(s => document.getElementById('screen-' + s)?.classList.remove('active')) }
+function setNavActive(name) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'))
+  const btn = document.getElementById('nav-' + name)
+  if (btn) btn.classList.add('active')
+}
+
+function showScreen(name) {
+  if (!currentUser && name !== 'auth') return
+  hideAll()
+  document.getElementById('screen-' + name).classList.add('active')
+  setNavActive(name)
+  if (name === 'graph') { setTimeout(initGraph, 50) }
+  if (name === 'explore') loadAllUsers()
+  if (name === 'settings') { loadMyPosts(); loadMyLikes() }
+}
+
+// ── FEED ──
+async function loadFeed() {
+  const k = parseInt(document.getElementById('feed-k').value) || 10
+  const list = document.getElementById('feed-list')
+  list.innerHTML = `<div class="empty-state"><div class="spinner"></div></div>`
+  try {
+    const data = await api('/load_feed', { body: { userId: currentUser, k } })
+    if (!data.feed?.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Nothing here yet</div><div class="empty-sub">Follow people or like posts to seed your feed.</div></div>`
+      return
+    }
+    list.innerHTML = data.feed.map(p => renderPost(p)).join('')
+  } catch(e) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Couldn't load feed</div><div class="empty-sub">${esc(e.message)}</div></div>`
+  }
+}
+
+function renderPost(p) {
+  // Score pill: show whenever score > 0 (Adamic-Adar ranked posts)
+  const scorePill = (p.score != null && p.score > 0)
+    ? `<div class="score-pill"><div class="score-pill-dot"></div>↑ ${p.score.toFixed(3)}</div>`
+    : ''
+  return `
+  <div class="post-card">
+    <div class="avatar" style="cursor:pointer;flex-shrink:0;" onclick="openProfile('${esc(p.ownedBy || 'unknown')}')">
+      ${initials(p.ownedBy || '?')}
+    </div>
+    <div class="post-body">
+      <div class="post-header">
+        <span class="post-author-name" onclick="openProfile('${esc(p.ownedBy || 'unknown')}')">${esc(p.ownedBy || 'Unknown')}</span>
+        <span class="post-dot">·</span>
+        <span class="post-time">${formatDate(p.createdAt)}</span>
+        ${scorePill}
+      </div>
+      ${p.replyTo ? `<div class="reply-badge">↩ Reply to ${p.replyTo.slice(0,8)}…</div>` : ''}
+      <div class="post-text">${esc(p.text)}</div>
+      <div class="post-actions">
+        <button class="btn btn-like btn-sm" onclick="doLike('${esc(p.postId)}', this)">♥ Like</button>
+      </div>
+      <div class="post-id-tag">${p.postId}</div>
+    </div>
+  </div>`
+}
+
+// ── POST ──
+async function doPost() {
+  const text = document.getElementById('compose-text').value.trim()
+  if (!text) return toast('Write something first', 'err')
+  try {
+    await api('/posts', { body: { userId: currentUser, text } })
+    document.getElementById('compose-text').value = ''
+    document.getElementById('compose-chars').textContent = '0'
+    toast('Posted!', 'ok')
+    loadFeed()
+  } catch(e) { toast(e.message, 'err') }
+}
+
+async function doFullPost() {
+  const text = document.getElementById('full-post-text').value.trim()
+  if (!text) return toast('Write something first', 'err')
+  try {
+    await api('/posts', { body: { userId: currentUser, text } })
+    document.getElementById('full-post-text').value = ''
+    document.getElementById('full-chars').textContent = '0'
+    toast('Posted!', 'ok')
+    showScreen('feed')
+    loadFeed()
+  } catch(e) { toast(e.message, 'err') }
+}
+
+// ── LIKE ──
+async function doLike(postId, btn) {
+  try {
+    await api('/posts/like', { body: { userId: currentUser, postId } })
+    if (btn) { btn.classList.add('liked'); btn.textContent = '♥ Liked' }
+    toast('Liked!', 'ok')
+  } catch(e) { toast(e.message, 'err') }
+}
+
+// ── FOLLOW ──
+async function doFollow(targetId, btn) {
+  if (!currentUser) return
+  try {
+    await api('/users/follow', { body: { userId: currentUser, targetUserId: targetId } })
+    if (btn) { btn.classList.add('following'); btn.textContent = 'Following' }
+    toast(`Now following ${targetId}`, 'ok')
+    loadFeed()
+  } catch(e) { toast(e.message, 'err') }
+}
+
+// ── PERSONALITY ──
+async function doUpdatePersonality() {
+  const text = document.getElementById('personality-text').value.trim()
+  if (!text) return toast('Write something first', 'err')
+  try {
+    await api('/users/personality', { body: { userId: currentUser, text } })
+    toast('Personality updated', 'ok')
+  } catch(e) { toast(e.message, 'err') }
+}
+
+// ── USERS ──
+async function loadAllUsers() {
+  try {
+    const data = await api('/users/all')
+    allUsers = Array.isArray(data) ? data : (data.users || [])
+    renderExploreList(allUsers)
+  } catch(e) {
+    const el = document.getElementById('explore-list')
+    if (el) el.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">Couldn't load users</div><div class="empty-sub">${esc(e.message)}</div></div>`
+  }
+}
+
+function filterUsers() {
+  const q = document.getElementById('explore-search').value.toLowerCase()
+  renderExploreList(allUsers.filter(u => u.userId.toLowerCase().includes(q)))
+}
+
+function renderExploreList(users) {
+  const el = document.getElementById('explore-list')
+  if (!users.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No users found</div></div>`
+    return
+  }
+  el.innerHTML = users.map(u => {
+    const isMe = u.userId === currentUser
+    return `
+    <div class="user-row" onclick="openProfile('${esc(u.userId)}')">
+      <div class="avatar">${initials(u.userId)}</div>
+      <div class="user-row-info">
+        <div class="user-row-name">${esc(u.userId)}</div>
+        <div class="user-row-id">@${esc(u.userId)}</div>
+      </div>
+      ${isMe ? '<span style="font-size:11px;color:var(--ink3);">You</span>' :
+        `<button class="btn btn-follow btn-sm" onclick="event.stopPropagation();doFollow('${esc(u.userId)}',this)">Follow</button>`}
+    </div>`
+  }).join('')
+}
+
+// ── PROFILE ──
+function openOwnProfile() { openProfile(currentUser) }
+
+async function openProfile(userId) {
+  showScreen('profile')
+  const av = document.getElementById('profile-avatar')
+  const name = document.getElementById('profile-name')
+  const handle = document.getElementById('profile-handle')
+  const stats = document.getElementById('profile-stats')
+  const pers = document.getElementById('profile-personality')
+  const btns = document.getElementById('profile-action-btns')
+  const content = document.getElementById('profile-content')
+
+  av.textContent = initials(userId)
+  name.textContent = userId
+  handle.textContent = `@${userId}`
+  content.innerHTML = `<div class="empty-state"><div class="spinner"></div></div>`
+
+  if (userId === currentUser) {
+    btns.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="showScreen('settings')">Edit profile</button>`
+  } else {
+    btns.innerHTML = `<button class="btn btn-follow btn-sm" onclick="doFollow('${esc(userId)}',this)">Follow</button>`
+  }
+
+  try {
+    const [posts, likes] = await Promise.all([
+      api(`/posts/${userId}/posts`),
+      api(`/posts/${userId}/likes`)
+    ])
+    const postsArr = Array.isArray(posts) ? posts : []
+    const likesArr = Array.isArray(likes) ? likes : []
+
+    try {
+      const userData = await api(`/users/${userId}`)
+      if (userData.personality) {
+        pers.textContent = userData.personality
+        pers.style.display = ''
+      } else { pers.style.display = 'none' }
+    } catch { pers.style.display = 'none' }
+
+    stats.innerHTML = `
+      <div class="stat-item"><div class="stat-num">${postsArr.length}</div><div class="stat-label">Posts</div></div>
+      <div class="stat-item"><div class="stat-num">${likesArr.length}</div><div class="stat-label">Likes</div></div>
+    `
+
+    profileCache[userId] = { posts: postsArr, likes: likesArr }
+    renderProfileTab('posts', userId)
+  } catch(e) {
+    content.innerHTML = `<div class="empty-state"><div class="empty-sub">${esc(e.message)}</div></div>`
+  }
+}
+
+let activeProfileUserId = null
+let activeProfileTab = 'posts'
+
+function switchProfileTab(tab) {
+  activeProfileTab = tab
+  document.getElementById('ptab-posts').classList.toggle('active', tab === 'posts')
+  document.getElementById('ptab-likes').classList.toggle('active', tab === 'likes')
+  const nameEl = document.getElementById('profile-name')
+  renderProfileTab(tab, nameEl.textContent)
+}
+
+function renderProfileTab(tab, userId) {
+  activeProfileUserId = userId
+  activeProfileTab = tab
+  const el = document.getElementById('profile-content')
+  const cache = profileCache[userId]
+  if (!cache) return
+
+  const arr = tab === 'posts' ? cache.posts : cache.likes
+  if (!arr.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">${tab === 'posts' ? '📝' : '♥'}</div><div class="empty-title">No ${tab} yet</div></div>`
+    return
+  }
+  el.innerHTML = arr.map(p => `
+    <div class="post-card">
+      <div class="avatar" style="flex-shrink:0;">${initials(p.ownedBy || userId)}</div>
+      <div class="post-body">
+        <div class="post-header">
+          <span class="post-author-name">${esc(p.ownedBy || userId)}</span>
+          <span class="post-dot">·</span>
+          <span class="post-time">${formatDate(p.createdAt)}</span>
+        </div>
+        ${p.replyTo ? `<div class="reply-badge">↩ Reply to ${p.replyTo.slice(0,8)}…</div>` : ''}
+        <div class="post-text">${esc(p.text)}</div>
+        <div class="post-actions">
+          <button class="btn btn-like btn-sm" onclick="doLike('${esc(p.postId)}',this)">♥ Like</button>
+        </div>
+        <div class="post-id-tag">${p.postId}</div>
+      </div>
+    </div>`).join('')
+}
+
+// ── MY POSTS / MY LIKES ──
+async function loadMyPosts() {
+  const el = document.getElementById('my-posts')
+  el.innerHTML = `<div class="spinner"></div>`
+  try {
+    const posts = await api(`/posts/${currentUser}/posts`)
+    const arr = Array.isArray(posts) ? posts : []
+    if (!arr.length) { el.innerHTML = `<p style="color:var(--ink3);font-size:13px;">No posts yet.</p>`; return }
+    el.innerHTML = arr.map(p => `<div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink);">${esc(p.text)}<div class="post-id-tag">${p.postId}</div></div>`).join('')
+  } catch(e) { el.innerHTML = `<p style="color:var(--ink3);font-size:13px;">${esc(e.message)}</p>` }
+}
+
+async function loadMyLikes() {
+  const el = document.getElementById('my-likes')
+  el.innerHTML = `<div class="spinner"></div>`
+  try {
+    const likes = await api(`/posts/${currentUser}/likes`)
+    const arr = Array.isArray(likes) ? likes : []
+    if (!arr.length) { el.innerHTML = `<p style="color:var(--ink3);font-size:13px;">No likes yet.</p>`; return }
+    el.innerHTML = arr.map(p => `<div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink);">${esc(p.text)}<div class="post-id-tag">${p.postId} — by ${esc(p.ownedBy||'?')}</div></div>`).join('')
+  } catch(e) { el.innerHTML = `<p style="color:var(--ink3);font-size:13px;">${esc(e.message)}</p>` }
+}
+
+// ── GRAPH ──
+let graphRaw = null
+
+async function loadGraph() {
+  try {
+    toast('Loading graph…')
+    graphRaw = await api('/posts/graph')
+    initGraph()
+    toast('Graph loaded', 'ok')
+  } catch(e) { toast(e.message, 'err') }
+}
+
+function initGraph() {
+  const canvas = document.getElementById('graph-canvas')
+  const container = document.getElementById('graph-container')
+  if (!canvas || !container) return
+
+  canvas.width = container.clientWidth
+  canvas.height = container.clientHeight
+
+  if (!graphRaw) { loadGraph(); return }
+  buildForceGraph()
+}
+
+function redrawGraph() { if (graphRaw) buildForceGraph() }
+
+function buildForceGraph() {
+  const canvas = document.getElementById('graph-canvas')
+  const container = document.getElementById('graph-container')
+  if (!canvas) return
+  canvas.width = container.clientWidth
+  canvas.height = container.clientHeight
+
+  const showUsers = document.getElementById('filter-users').checked
+  const showPosts = document.getElementById('filter-posts').checked
+  const filterMap = {
+    OWNS:     document.getElementById('filter-owns').checked,
+    FOLLOWS:  document.getElementById('filter-follows').checked,
+    LIKES:    document.getElementById('filter-likes').checked,
+    REPLY_TO: document.getElementById('filter-reply').checked,
+  }
+
+  const rawNodes = (graphRaw.nodes || []).filter(n => {
+    if (n.labels?.includes('User')) return showUsers
+    if (n.labels?.includes('Post')) return showPosts
+    return true
+  })
+  const nodeIds = new Set(rawNodes.map(n => n.id))
+  const rawEdges = (graphRaw.edges || []).filter(e =>
+    nodeIds.has(e.source) && nodeIds.has(e.target) && filterMap[e.type] !== false
+  )
+
+  const W = canvas.width, H = canvas.height
+  const cx = W / 2, cy = H / 2
+
+  // Place nodes on a circle initially — avoids the square boundary collapse
+  const nodes = rawNodes.map((n, i) => {
+    const angle = (2 * Math.PI * i) / rawNodes.length
+    const radius = Math.min(W, H) * 0.3
+    return {
+      ...n,
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle),
+      vx: 0, vy: 0,
+      r: n.labels?.includes('User') ? 22 : 14,
+      color: n.labels?.includes('User') ? '#2d5be3' : '#1a7a47'
+    }
+  })
+
+  const nodeById = {}
+  nodes.forEach(n => { nodeById[n.id] = n })
+  const edges = rawEdges
+    .map(e => ({ ...e, source: nodeById[e.source], target: nodeById[e.target] }))
+    .filter(e => e.source && e.target)
+
+  graphState.nodes = nodes
+  graphState.edges = edges
+  graphState.scale = 1
+  graphState.offsetX = 0
+  graphState.offsetY = 0
+  graphState.settled = false
+
+  if (graphState.animFrame) cancelAnimationFrame(graphState.animFrame)
+
+  // Force simulation with cooling — runs until kinetic energy drops below threshold
+  let alpha = 1.0           // "temperature" — starts hot, cools down
+  const ALPHA_DECAY = 0.02  // how fast we cool per frame
+  const ALPHA_MIN   = 0.002 // stop when this cold
+  const IDEAL_LEN   = Math.sqrt((W * H) / Math.max(nodes.length, 1)) * 1.2
+
+  function tick() {
+    if (alpha > ALPHA_MIN) {
+      simulate(nodes, edges, W, H, IDEAL_LEN, alpha)
+      alpha -= ALPHA_DECAY
+      graphState.animFrame = requestAnimationFrame(tick)
+    } else {
+      graphState.settled = true
+      // Final static draw — no more animation
+    }
+    drawGraph(canvas, nodes, edges)
+  }
+  tick()
+
+  setupCanvasInteraction(canvas, nodes, edges, W, H, IDEAL_LEN)
+}
+
+// ── FORCE SIMULATION ──
+// Pure spring/repulsion — no hard boundary walls (they cause the square artefact).
+// Soft center-pull keeps nodes from drifting off screen.
+function simulate(nodes, edges, W, H, idealLen, alpha) {
+  const n = nodes.length
+  if (n === 0) return
+
+  // Reset forces
+  for (let i = 0; i < n; i++) { nodes[i].fx = 0; nodes[i].fy = 0 }
+
+  // Repulsion between every pair (Fruchterman–Reingold)
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      let dx = nodes[i].x - nodes[j].x
+      let dy = nodes[i].y - nodes[j].y
+      let d2 = dx * dx + dy * dy
+      if (d2 < 1) { dx = Math.random() * 0.1; dy = Math.random() * 0.1; d2 = 0.01 }
+      const d = Math.sqrt(d2)
+      // Repulsive force: k²/d
+      const f = (idealLen * idealLen) / d
+      const nx = (dx / d) * f
+      const ny = (dy / d) * f
+      nodes[i].fx += nx; nodes[i].fy += ny
+      nodes[j].fx -= nx; nodes[j].fy -= ny
+    }
+  }
+
+  // Attraction along edges: d²/k
+  for (const e of edges) {
+    const s = e.source, t = e.target
+    const dx = t.x - s.x
+    const dy = t.y - s.y
+    const d = Math.sqrt(dx * dx + dy * dy) || 0.001
+    const f = (d * d) / idealLen * 0.8
+    const nx = (dx / d) * f
+    const ny = (dy / d) * f
+    s.fx += nx; s.fy += ny
+    t.fx -= nx; t.fy -= ny
+  }
+
+  // Soft center-gravity (gentle pull, not hard wall)
+  const gravStrength = 0.04
+  for (const n of nodes) {
+    n.fx += (W / 2 - n.x) * gravStrength
+    n.fy += (H / 2 - n.y) * gravStrength
+  }
+
+  // Integrate with cooling
+  for (const node of nodes) {
+    if (node._fixed) continue
+    // Scale velocity by alpha (cooling) then apply heavy damping
+    node.vx = (node.vx + node.fx * alpha) * 0.45
+    node.vy = (node.vy + node.fy * alpha) * 0.45
+    node.x += node.vx
+    node.y += node.vy
+  }
+}
+
+const EDGE_COLORS = {
+  FOLLOWS:  '#2d5be3',
+  LIKES:    '#d63b3b',
+  OWNS:     '#1a7a47',
+  REPLY_TO: '#c97a0a',
+  DEFAULT:  '#aaa'
+}
+
+function drawGraph(canvas, nodes, edges) {
+  const ctx = canvas.getContext('2d')
+  const { scale, offsetX, offsetY } = graphState
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.save()
+  ctx.translate(offsetX, offsetY)
+  ctx.scale(scale, scale)
+
+  // Edges
+  for (const e of edges) {
+    if (!e.source || !e.target) continue
+    const color = EDGE_COLORS[e.type] || EDGE_COLORS.DEFAULT
+    const dx = e.target.x - e.source.x
+    const dy = e.target.y - e.source.y
+    const d = Math.sqrt(dx * dx + dy * dy) || 1
+
+    // Line
+    ctx.beginPath()
+    ctx.moveTo(e.source.x, e.source.y)
+    ctx.lineTo(e.target.x, e.target.y)
+    ctx.strokeStyle = color
+    ctx.globalAlpha = 0.3
+    ctx.lineWidth = 1.5
+    ctx.stroke()
+
+    // Arrowhead
+    const tx = e.target.x - (dx / d) * (e.target.r + 4)
+    const ty = e.target.y - (dy / d) * (e.target.r + 4)
+    const ang = Math.atan2(dy, dx)
+    ctx.globalAlpha = 0.55
+    ctx.beginPath()
+    ctx.moveTo(tx, ty)
+    ctx.lineTo(tx - 8 * Math.cos(ang - 0.38), ty - 8 * Math.sin(ang - 0.38))
+    ctx.lineTo(tx - 8 * Math.cos(ang + 0.38), ty - 8 * Math.sin(ang + 0.38))
+    ctx.closePath()
+    ctx.fillStyle = color
+    ctx.fill()
+
+    // Edge label at midpoint
+    const mx = (e.source.x + e.target.x) / 2
+    const my = (e.source.y + e.target.y) / 2
+    ctx.globalAlpha = 0.65
+    ctx.font = '9px Inter, sans-serif'
+    ctx.fillStyle = color
+    ctx.textAlign = 'center'
+    ctx.fillText(e.type, mx, my)
+    ctx.globalAlpha = 1
+  }
+
+  // Nodes
+  for (const n of nodes) {
+    // Drop shadow
+    ctx.beginPath()
+    ctx.arc(n.x, n.y + 2, n.r, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(0,0,0,0.07)'
+    ctx.fill()
+
+    // Body
+    ctx.beginPath()
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2)
+    if (n._selected) {
+      ctx.fillStyle = '#fff'
+      ctx.strokeStyle = n.color
+      ctx.lineWidth = 3
+      ctx.fill()
+      ctx.stroke()
+    } else {
+      ctx.fillStyle = n.color
+      ctx.fill()
+    }
+
+    // Inner label (initials / short id)
+    const label = (n.props?.userId || n.props?.postId || n.id || '').slice(0, 5)
+    ctx.font = `${n.labels?.includes('User') ? '600 ' : ''}10px Inter, sans-serif`
+    ctx.fillStyle = n._selected ? n.color : '#fff'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, n.x, n.y)
+    ctx.textBaseline = 'alphabetic'
+
+    // External label below node
+    ctx.font = '10px Inter, sans-serif'
+    ctx.fillStyle = '#555'
+    ctx.textAlign = 'center'
+    ctx.fillText((n.props?.userId || n.props?.postId || n.id || '').slice(0, 14), n.x, n.y + n.r + 13)
+  }
+
+  ctx.restore()
+}
+
+function setupCanvasInteraction(canvas, nodes, edges, W, H, idealLen) {
+  const tooltip = document.getElementById('graph-tooltip')
+
+  // Remove old listeners by cloning (simplest reset)
+  const fresh = canvas.cloneNode(true)
+  canvas.parentNode.replaceChild(fresh, canvas)
+  const c = document.getElementById('graph-canvas')
+
+  function toWorld(cx, cy) {
+    return {
+      x: (cx - graphState.offsetX) / graphState.scale,
+      y: (cy - graphState.offsetY) / graphState.scale
+    }
+  }
+  function hitNode(wx, wy) {
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const n = nodes[i]
+      const dx = wx - n.x, dy = wy - n.y
+      if (dx * dx + dy * dy <= (n.r + 4) * (n.r + 4)) return n
+    }
+    return null
+  }
+
+  c.onmousedown = e => {
+    const rect = c.getBoundingClientRect()
+    const w = toWorld(e.clientX - rect.left, e.clientY - rect.top)
+    const hit = hitNode(w.x, w.y)
+    if (hit) {
+      graphState.dragNode = hit
+      hit._fixed = true
+    } else {
+      graphState.dragging = {
+        startX: e.clientX - rect.left,
+        startY: e.clientY - rect.top,
+        ox: graphState.offsetX,
+        oy: graphState.offsetY
+      }
+    }
+  }
+
+  c.onmousemove = e => {
+    const rect = c.getBoundingClientRect()
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top
+
+    if (graphState.dragNode) {
+      const w = toWorld(cx, cy)
+      graphState.dragNode.x = w.x
+      graphState.dragNode.y = w.y
+      graphState.dragNode.vx = 0
+      graphState.dragNode.vy = 0
+      if (graphState.settled) drawGraph(c, nodes, edges)
+      return
+    }
+    if (graphState.dragging) {
+      graphState.offsetX = graphState.dragging.ox + (cx - graphState.dragging.startX)
+      graphState.offsetY = graphState.dragging.oy + (cy - graphState.dragging.startY)
+      if (graphState.settled) drawGraph(c, nodes, edges)
+      return
+    }
+
+    // Hover tooltip
+    const w = toWorld(cx, cy)
+    const hit = hitNode(w.x, w.y)
+    if (hit) {
+      tooltip.style.display = 'block'
+      tooltip.style.left = (cx + 14) + 'px'
+      tooltip.style.top = (cy - 10) + 'px'
+      const info = hit.labels?.includes('User')
+        ? `User: ${hit.props?.userId}`
+        : `Post: ${(hit.props?.text || '').slice(0, 70)}…`
+      tooltip.textContent = info
+      c.style.cursor = 'pointer'
+    } else {
+      tooltip.style.display = 'none'
+      c.style.cursor = graphState.dragging ? 'grabbing' : 'grab'
+    }
+  }
+
+  c.onmouseup = () => {
+    if (graphState.dragNode) { graphState.dragNode = null }
+    if (graphState.dragging) { graphState.dragging = null }
+  }
+
+  c.onmouseleave = () => {
+    tooltip.style.display = 'none'
+    graphState.dragging = null
+    graphState.dragNode = null
+  }
+
+  c.onclick = e => {
+    const rect = c.getBoundingClientRect()
+    const w = toWorld(e.clientX - rect.left, e.clientY - rect.top)
+    const hit = hitNode(w.x, w.y)
+    nodes.forEach(n => n._selected = false)
+    if (hit) {
+      hit._selected = true
+      const info = document.getElementById('graph-node-info')
+      info.style.display = 'block'
+      const props = hit.props || {}
+      info.innerHTML = `<strong>${(hit.labels || []).join(', ')}</strong><br>` +
+        Object.entries(props).map(([k, v]) => `${k}: ${String(v).slice(0, 40)}`).join('<br>')
+      if (hit.labels?.includes('User')) {
+        info.innerHTML += `<br><br><a href="#" onclick="openProfile('${esc(hit.id)}');return false;" style="color:var(--accent)">View profile →</a>`
+      }
+    }
+    if (graphState.settled) drawGraph(c, nodes, edges)
+  }
+
+  c.onwheel = e => {
+    e.preventDefault()
+    const rect = c.getBoundingClientRect()
+    const f = e.deltaY < 0 ? 1.12 : 0.88
+    graphZoomAt(f, e.clientX - rect.left, e.clientY - rect.top)
+    drawGraph(c, nodes, edges)
+  }
+}
+
+function graphZoom(f) {
+  const canvas = document.getElementById('graph-canvas')
+  graphZoomAt(f, canvas.width / 2, canvas.height / 2)
+  drawGraph(canvas, graphState.nodes, graphState.edges)
+}
+function graphZoomAt(f, cx, cy) {
+  graphState.offsetX = cx + (graphState.offsetX - cx) * f
+  graphState.offsetY = cy + (graphState.offsetY - cy) * f
+  graphState.scale *= f
+}
+function graphReset() {
+  graphState.scale = 1; graphState.offsetX = 0; graphState.offsetY = 0
+  const canvas = document.getElementById('graph-canvas')
+  drawGraph(canvas, graphState.nodes, graphState.edges)
+}
+
+// ── UTILS ──
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+}
+function formatDate(d) {
+  if (!d) return ''
+  try {
+    return new Date(typeof d === 'string' ? d : d).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
+  } catch { return String(d).slice(0, 10) }
+}
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('screen-graph').classList.contains('active')) initGraph()
+})
+</script>
+</body>
+</html>
