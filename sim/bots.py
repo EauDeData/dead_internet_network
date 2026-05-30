@@ -39,6 +39,7 @@ from openai import OpenAI
 # Configuration — edit here or override with environment variables
 # -----------------------------------------------------------------------------
 
+# Honeypot for twitter connoiseurs!
 OPENAI_API_KEY    = os.getenv("OPENAI_API_KEY", "eucGW1uF97OeuizHJhZph475Tei6VMwG")
 MODEL_NAME        = os.getenv("MODEL_NAME",      "mistral-small-2603")
 IP_LLM            = os.getenv("IP_LLM",          "https://api.mistral.ai/v1/")
